@@ -2,10 +2,12 @@ package com.moodeng.ezshop.controller;
 
 import com.moodeng.ezshop.dto.request.ItemCreateRequestDto;
 import com.moodeng.ezshop.dto.request.ItemSearchRequestDto;
+import com.moodeng.ezshop.dto.request.ItemStatusUpdateRequestDto;
 import com.moodeng.ezshop.dto.request.ItemUpdateRequestDto;
 import com.moodeng.ezshop.dto.response.ItemDetailResponseDto;
 import com.moodeng.ezshop.dto.response.ItemSearchResponseDto;
 import com.moodeng.ezshop.dto.response.CommonResponse;
+import com.moodeng.ezshop.dto.response.MyItemSearchResponseDto;
 import com.moodeng.ezshop.service.ItemService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +16,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor // 의존성 주입까지 자동으로 해줌
@@ -62,12 +66,12 @@ public class ItemController {
 
     // 내 판매상품 조회(판매자용)
     @GetMapping("/my")
-    public ResponseEntity<CommonResponse<ItemSearchResponseDto>> getMyItems(
+    public ResponseEntity<CommonResponse<MyItemSearchResponseDto>> getMyItems(
             @AuthenticationPrincipal UserDetails userDetails,
             @Valid @ModelAttribute ItemSearchRequestDto requestDto
     ){
         String email = userDetails.getUsername();
-        ItemSearchResponseDto responseDto = itemService.searchMyItems(requestDto, email);
+        MyItemSearchResponseDto responseDto = itemService.searchMyItems(requestDto, email);
         return ResponseEntity.ok(CommonResponse.ofSuccess(responseDto));
     }
 
@@ -86,7 +90,23 @@ public class ItemController {
         return ResponseEntity.ok(CommonResponse.ofSuccess());
     }
 
+    @PatchMapping("/{itemId}/status")
+    public ResponseEntity<CommonResponse<Void>> updateItemStatus(
+            @PathVariable Long itemId,
+            @RequestBody ItemStatusUpdateRequestDto requestDto,
+            @AuthenticationPrincipal UserDetails userDetails
+    ) {
+        String email = userDetails.getUsername();
+        itemService.updateItemStatus(itemId, requestDto.toItemStatus(), email);
+        return ResponseEntity.ok(CommonResponse.ofSuccess());
+    }
 
-
-
+    @GetMapping({"/seller/status-counts", "/seller/status-count"})
+    public ResponseEntity<CommonResponse<Map<String, Long>>> getSellerItemStatusCounts(
+            @AuthenticationPrincipal UserDetails userDetails
+    ){
+        String email = userDetails.getUsername();
+        Map<String, Long> response = itemService.getSellerItemStatusCounts(email);
+        return ResponseEntity.ok(CommonResponse.ofSuccess(response));
+    }
 }

@@ -15,6 +15,7 @@ public class ItemDetailResponseDto {
     private Integer price;
     private Integer stockQuantity;
     private ItemStatus itemStatus;
+    private String categoryName;
     private String thumbnailUrl;
     private String detailImageUrl;
     private String origin;
@@ -30,6 +31,7 @@ public class ItemDetailResponseDto {
                 .price(item.getPrice())
                 .stockQuantity(item.getStockQuantity())
                 .itemStatus(item.getStatus())
+                .categoryName(item.getCategory().getName())
                 .thumbnailUrl(item.getThumbnailUrl())
                 .detailImageUrl(item.getDetailImageUrl())
                 .origin(item.getOrigin())
