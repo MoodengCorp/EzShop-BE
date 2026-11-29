@@ -181,6 +181,13 @@ public class ItemService {
 
     }
 
+    @Transactional
+    public void updateItemStatus(Long itemId, ItemStatus status, String email) {
+        ItemUpdateRequestDto requestDto = new ItemUpdateRequestDto();
+        requestDto.setStatus(status);
+        updateItem(itemId, requestDto, null, null, email);
+    }
+
     @Transactional(readOnly = true)
     public Map<String, Long> getSellerItemStatusCounts(String email) {
         User seller = userRepository.findByEmail(email)

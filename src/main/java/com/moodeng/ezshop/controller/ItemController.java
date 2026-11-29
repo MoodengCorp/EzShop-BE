@@ -2,6 +2,7 @@ package com.moodeng.ezshop.controller;
 
 import com.moodeng.ezshop.dto.request.ItemCreateRequestDto;
 import com.moodeng.ezshop.dto.request.ItemSearchRequestDto;
+import com.moodeng.ezshop.dto.request.ItemStatusUpdateRequestDto;
 import com.moodeng.ezshop.dto.request.ItemUpdateRequestDto;
 import com.moodeng.ezshop.dto.response.ItemDetailResponseDto;
 import com.moodeng.ezshop.dto.response.ItemSearchResponseDto;
@@ -88,6 +89,18 @@ public class ItemController {
         itemService.updateItem(itemId, requestDto, thumbnailFile, detailImageFile, email);
         return ResponseEntity.ok(CommonResponse.ofSuccess());
     }
+
+    @PatchMapping("/{itemId}/status")
+    public ResponseEntity<CommonResponse<Void>> updateItemStatus(
+            @PathVariable Long itemId,
+            @RequestBody ItemStatusUpdateRequestDto requestDto,
+            @AuthenticationPrincipal UserDetails userDetails
+    ) {
+        String email = userDetails.getUsername();
+        itemService.updateItemStatus(itemId, requestDto.toItemStatus(), email);
+        return ResponseEntity.ok(CommonResponse.ofSuccess());
+    }
+
     @GetMapping({"/seller/status-counts", "/seller/status-count"})
     public ResponseEntity<CommonResponse<Map<String, Long>>> getSellerItemStatusCounts(
             @AuthenticationPrincipal UserDetails userDetails
