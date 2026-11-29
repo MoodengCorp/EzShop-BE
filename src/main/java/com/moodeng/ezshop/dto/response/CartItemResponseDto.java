@@ -1,6 +1,7 @@
 package com.moodeng.ezshop.dto.response;
 
 import com.moodeng.ezshop.constant.DeliveryType;
+import com.moodeng.ezshop.constant.ItemStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -18,4 +19,6 @@ public class CartItemResponseDto {
     private String thumbnailUrl;
     private int price;
     private int quantity;
+    private Integer stockQuantity;
+    private ItemStatus itemStatus;
 }
