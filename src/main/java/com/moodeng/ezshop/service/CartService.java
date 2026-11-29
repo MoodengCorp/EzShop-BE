@@ -6,6 +6,7 @@ import com.moodeng.ezshop.dto.request.UpdateCartQuantityRequestDto;
 import com.moodeng.ezshop.dto.response.CartItemResponseDto;
 import com.moodeng.ezshop.dto.response.CartResponseDto;
 import com.moodeng.ezshop.dto.response.ResponseCode;
+import com.moodeng.ezshop.constant.ItemStatus;
 import com.moodeng.ezshop.entity.Cart;
 import com.moodeng.ezshop.entity.CartItem;
 import com.moodeng.ezshop.entity.Item;
@@ -45,6 +46,8 @@ public class CartService {
                         .thumbnailUrl(cartItem.getItem().getThumbnailUrl())
                         .price(cartItem.getItem().getPrice())
                         .quantity(cartItem.getQuantity())
+                        .stockQuantity(cartItem.getItem().getStockQuantity())
+                        .itemStatus(cartItem.getItem().getStatus())
                         .build()
                 )
                 .toList();
@@ -84,6 +87,8 @@ public class CartService {
                 .orElseThrow(() ->
                         new BusinessLogicException(ResponseCode.NOT_FOUND, "상품을 찾을 수 없습니다."));
 
+        validatePurchasableQuantity(item, addToCartRequestDto.getQuantity());
+
         CartItem newCartItem = CartItem.builder()
                 .cart(cart)
                 .item(item)
@@ -106,6 +111,7 @@ public class CartService {
                 .orElseThrow(() ->
                         new BusinessLogicException(ResponseCode.NOT_FOUND, "장바구니 상품을 찾을 수 없습니다."));
 
+        validatePurchasableQuantity(cartItem.getItem(), updateCartQuantityRequestDto.getQuantity());
         cartItem.setQuantity(updateCartQuantityRequestDto.getQuantity());
 
     }
@@ -149,6 +155,18 @@ public class CartService {
                     // 3. 저장 후 반환
                     return cartRepository.save(cart);
                 });
+    }
+
+    private void validatePurchasableQuantity(Item item, Integer quantity) {
+        if (item.getStatus() != ItemStatus.ACTIVE) {
+            throw new BusinessLogicException(ResponseCode.ITEM_NOT_FOR_SALE);
+        }
+        if (quantity == null || quantity <= 0) {
+            throw new BusinessLogicException(ResponseCode.BAD_REQUEST, "수량은 1 이상이어야 합니다.");
+        }
+        if (item.getStockQuantity() == null || item.getStockQuantity() <= 0 || item.getStockQuantity() < quantity) {
+            throw new BusinessLogicException(ResponseCode.OUT_OF_STOCK);
+        }
     }
 
 }
