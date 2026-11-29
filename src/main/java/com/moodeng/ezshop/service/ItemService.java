@@ -1,7 +1,6 @@
 package com.moodeng.ezshop.service;
 
 import com.moodeng.ezshop.constant.ItemStatus;
-import com.moodeng.ezshop.constant.OrderStatus;
 import com.moodeng.ezshop.dto.request.ItemCreateRequestDto;
 import com.moodeng.ezshop.dto.request.ItemSearchRequestDto;
 import com.moodeng.ezshop.dto.request.ItemUpdateRequestDto;
@@ -22,7 +21,7 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.EnumMap;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -183,7 +182,7 @@ public class ItemService {
     }
 
     @Transactional(readOnly = true)
-    public Map<ItemStatus, Long> getSellerItemStatusCounts(String email) {
+    public Map<String, Long> getSellerItemStatusCounts(String email) {
         User seller = userRepository.findByEmail(email)
                 .orElseThrow(()->new BusinessLogicException(ResponseCode.SELLER_NOT_FOUND));
         List<Object[]> results = itemRepository.countSellerItemsByStatus(seller.getId());
@@ -195,7 +194,13 @@ public class ItemService {
         for (Object[] result : results) {
             statusCounts.put((ItemStatus) result[0], (Long) result[1]);
         }
-        return statusCounts;
+
+        Map<String, Long> response = new LinkedHashMap<>();
+        response.put("ALL", statusCounts.values().stream().mapToLong(Long::longValue).sum());
+        response.put("ACTIVE", statusCounts.get(ItemStatus.ACTIVE));
+        response.put("SOLDOUT", statusCounts.get(ItemStatus.SOLDOUT));
+        response.put("HIDDEN", statusCounts.get(ItemStatus.HIDDEN));
+        return response;
     }
 
 
